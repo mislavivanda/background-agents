@@ -139,6 +139,7 @@ export class DaytonaSandboxProvider implements SandboxProvider {
 
   async createSandbox(config: CreateSandboxConfig): Promise<CreateSandboxResult> {
     const requestedAtMs = Date.now();
+    const deadlineAtMs = requestedAtMs + DAYTONA_START_BUDGET_MS;
     let created: DaytonaSandboxResponse | undefined;
     try {
       const portPlan = resolveSandboxPortPlan(
@@ -150,7 +151,7 @@ export class DaytonaSandboxProvider implements SandboxProvider {
         config.sandboxSettings
       );
 
-      created = await createDaytonaSandbox(this.client, {
+      created = await createDaytonaSandbox(this.client, deadlineAtMs, {
         name: sandboxName(config.sandboxId),
         // A prebuilt image id is a Daytona image; spawn from it in place of
         // the base image. Selection is the control plane's (image-selection.ts).
@@ -165,11 +166,7 @@ export class DaytonaSandboxProvider implements SandboxProvider {
         create_timeout_seconds: DAYTONA_START_TIMEOUT_SECONDS,
       });
       if (created.status !== "running") {
-        await waitUntilDaytonaSandboxRuns(
-          this.client,
-          created.id,
-          requestedAtMs + DAYTONA_START_BUDGET_MS
-        );
+        await waitUntilDaytonaSandboxRuns(this.client, created.id, deadlineAtMs);
       }
 
       // Preview URLs are user-facing extras, not how a session runs: resolve

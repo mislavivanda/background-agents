@@ -11,6 +11,8 @@ import {
 import {
   DaytonaApiError,
   DaytonaNotFoundError,
+  TIMEOUT_CREATE_MS,
+  TIMEOUT_START_MS,
   type DaytonaCreateSandboxParams,
   type DaytonaRestClient,
   type DaytonaSandboxResponse,
@@ -66,17 +68,24 @@ describe("the start budget", () => {
   // that Daytona could still start after that would run for nobody.
   it("ends after Daytona's own timeout and before the connect watchdog", () => {
     expect(DAYTONA_START_TIMEOUT_SECONDS * 1000).toBeLessThan(DAYTONA_START_BUDGET_MS);
-    expect(DAYTONA_START_BUDGET_MS).toBeLessThan(DEFAULT_CONNECTING_TIMEOUT_CONFIG.timeoutMs);
+    // The last request may be sent just before the budget ends.
+    const lastRequestMs = Math.max(TIMEOUT_CREATE_MS, TIMEOUT_START_MS);
+    expect(DAYTONA_START_BUDGET_MS + lastRequestMs).toBeLessThan(
+      DEFAULT_CONNECTING_TIMEOUT_CONFIG.timeoutMs
+    );
   });
 });
 
 describe("createDaytonaSandbox", () => {
+  const create = (client: ReturnType<typeof scriptedClient>) =>
+    createDaytonaSandbox(client.asClient, Date.now() + DAYTONA_START_BUDGET_MS, PARAMS);
+
   it("repeats the same request after a lost response", async () => {
     const client = scriptedClient();
     client.createSandbox.mockRejectedValueOnce(lostResponse());
     client.createSandbox.mockRejectedValueOnce(apiError(503, "SERVICE_UNAVAILABLE"));
 
-    await expect(settle(createDaytonaSandbox(client.asClient, PARAMS))).resolves.toMatchObject({
+    await expect(settle(create(client))).resolves.toMatchObject({
       id: ID,
     });
     expect(client.createSandbox.mock.calls).toEqual([[PARAMS], [PARAMS], [PARAMS]]);
@@ -86,9 +95,7 @@ describe("createDaytonaSandbox", () => {
     const client = scriptedClient();
     client.createSandbox.mockRejectedValue(lostResponse());
 
-    await expect(settle(createDaytonaSandbox(client.asClient, PARAMS))).resolves.toBeInstanceOf(
-      RequestDeadlineError
-    );
+    await expect(settle(create(client))).resolves.toBeInstanceOf(RequestDeadlineError);
     expect(client.createSandbox).toHaveBeenCalledTimes(3);
   });
 
@@ -98,7 +105,7 @@ describe("createDaytonaSandbox", () => {
       const client = scriptedClient();
       client.createSandbox.mockRejectedValue(refusal);
 
-      await expect(settle(createDaytonaSandbox(client.asClient, PARAMS))).resolves.toBe(refusal);
+      await expect(settle(create(client))).resolves.toBe(refusal);
       expect(client.createSandbox).toHaveBeenCalledTimes(1);
     }
   );
@@ -192,6 +199,36 @@ describe("startDaytonaSandbox", () => {
       wasRunning: false,
     });
     expect(client.startSandbox).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not read a pending start as cancelled when a later read is older", async () => {
+    const client = scriptedClient([
+      { status: "stopped", start_pending: true, version: 8 },
+      { status: "stopped", start_pending: false, version: 7 },
+      { status: "running", start_pending: false, version: 11 },
+    ]);
+    client.startSandbox.mockRejectedValueOnce(lostResponse());
+    client.startSandbox.mockRejectedValueOnce(apiError(409, "CONFLICT"));
+
+    await expect(start(client.asClient)).resolves.toMatchObject({ sandbox: { version: 11 } });
+    expect(client.stopSandbox).not.toHaveBeenCalled();
+  });
+
+  it("sends no start after its budget, however slow the answers are", async () => {
+    const client = scriptedClient();
+    const startedAtMs = Date.now();
+    const sentAtMs: number[] = [];
+    client.startSandbox.mockImplementation(async () => {
+      sentAtMs.push(Date.now() - startedAtMs);
+      await new Promise((resolve) => setTimeout(resolve, TIMEOUT_START_MS - 1_000));
+      throw sentAtMs.length <= 6 ? apiError(409, "DISK_NOT_READY") : lostResponse();
+    });
+
+    await expect(start(client.asClient)).resolves.toBeInstanceOf(RequestDeadlineError);
+    expect(sentAtMs).toHaveLength(7);
+    expect(Math.max(...sentAtMs)).toBeLessThan(DAYTONA_START_BUDGET_MS);
+    // The start whose answer got lost may still be waiting for capacity.
+    expect(client.stopSandbox).toHaveBeenCalledExactlyOnceWith(ID);
   });
 
   it("asks again while the disk is still being saved", async () => {

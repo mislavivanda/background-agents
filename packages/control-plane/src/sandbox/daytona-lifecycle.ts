@@ -28,9 +28,10 @@ export const DAYTONA_START_TIMEOUT_SECONDS = 180;
 
 /**
  * How long a flow follows a create or a start. Longer than Daytona's own
- * timeout, so that its answer arrives first, and shorter than the connect
- * watchdog (DEFAULT_CONNECTING_TIMEOUT_CONFIG), so that a session never gives
- * up on a sandbox that Daytona may still start.
+ * timeout, so that its answer arrives first. No create or start is sent after
+ * it, and one that is still in flight ends before the connect watchdog
+ * (DEFAULT_CONNECTING_TIMEOUT_CONFIG), so that a session never gives up on a
+ * sandbox that Daytona may still start.
  */
 export const DAYTONA_START_BUDGET_MS = 195_000;
 
@@ -77,9 +78,10 @@ export function daytonaResources(
  */
 export function createDaytonaSandbox(
   client: DaytonaRestClient,
+  deadlineAtMs: number,
   params: DaytonaCreateSandboxParams
 ): Promise<DaytonaSandboxResponse> {
-  return repeatLostRequest("create", () => client.createSandbox(params));
+  return repeatLostRequest("create", deadlineAtMs, () => client.createSandbox(params));
 }
 
 /** A sandbox that runs, and whether it ran before it was asked to start. */
@@ -115,7 +117,7 @@ async function requestStart(
   for (;;) {
     let conflict: DaytonaApiError;
     try {
-      const { version } = await repeatLostRequest("start", () =>
+      const { version } = await repeatLostRequest("start", deadlineAtMs, () =>
         client.startSandbox(sandboxId, DAYTONA_START_TIMEOUT_SECONDS)
       );
       const sandbox = await waitUntilDaytonaSandboxRuns(client, sandboxId, deadlineAtMs, version);
@@ -132,20 +134,25 @@ async function requestStart(
       const current = await client.getSandbox(sandboxId);
       assertNotGone(current);
       if (current.start_pending || current.status === "running") {
-        const sandbox = await waitUntilDaytonaSandboxRuns(client, sandboxId, deadlineAtMs);
+        const sandbox = await waitUntilDaytonaSandboxRuns(
+          client,
+          sandboxId,
+          deadlineAtMs,
+          current.version ?? 0
+        );
         return { sandbox, wasRunning: !current.start_pending };
       }
     }
-    if (Date.now() >= deadlineAtMs) throw conflict;
     await delayUnlessCancelled(LIFECYCLE_POLL_INTERVAL_MS);
+    if (Date.now() >= deadlineAtMs) throw conflict;
   }
 }
 
 /**
  * Follow a created or started sandbox until it runs, or say why it will not.
  *
- * `startVersion` is the version an accepted start answered with. A read below
- * it is older than the start, so it decides nothing.
+ * `startVersion` is a version at which the start was already accepted. A read
+ * below it is older than the start, so it decides nothing.
  */
 export async function waitUntilDaytonaSandboxRuns(
   client: DaytonaRestClient,
@@ -225,7 +232,11 @@ function assertStillStarting(sandbox: DaytonaSandboxResponse): void {
 }
 
 /** Only for a request that is safe to repeat. */
-async function repeatLostRequest<T>(operation: string, request: () => Promise<T>): Promise<T> {
+async function repeatLostRequest<T>(
+  operation: string,
+  deadlineAtMs: number,
+  request: () => Promise<T>
+): Promise<T> {
   for (let attempt = 1; ; attempt++) {
     try {
       return await request();
@@ -237,6 +248,7 @@ async function repeatLostRequest<T>(operation: string, request: () => Promise<T>
         error: error instanceof Error ? error.message : String(error),
       });
       await delayUnlessCancelled(LOST_RESPONSE_DELAY_MS * attempt);
+      if (Date.now() >= deadlineAtMs) throw error;
     }
   }
 }
