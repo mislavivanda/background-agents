@@ -1,0 +1,33 @@
+packages/control-plane/src/sandbox/daytona-rest-client.test.ts
+  s_1645c9cc1bae4d::t_6c2a1497c4c838 111
+packages/control-plane/src/sandbox/daytona-rest-client.ts
+  s_1645c9cc1bae4d::t_2f876a1f3c7ec9 50-51
+packages/daytona-infra/src/config.py
+  s_1645c9cc1bae4d::t_891e9a1a100f81 29-30
+packages/sandbox-images/tests/test_provider_adapters.py
+  s_1645c9cc1bae4d::t_08a612d41f7880 174-179
+scripts/cleanup-base-snapshots.test.mjs
+  s_1645c9cc1bae4d::t_729f301a2acefe 582
+terraform/environments/production/variables.tf
+  s_1645c9cc1bae4d::t_3f981569b51e85 157
+terraform/environments/staging/variables.tf
+  s_1645c9cc1bae4d::t_7286efc61e3f4d 157
+terraform/modules/cloudflare-environment/variables.tf
+  s_1645c9cc1bae4d::t_eca5169b41a8c2 157
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8550f2f5adb35d4a2c4e425490df8bc00a63553b",
+  "prompts": {},
+  "sessions": {
+    "s_1645c9cc1bae4d": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d31784d66ffeuYH1SPd9eMShR0",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Mislav Ivanda <mislavivanda454@gmail.com>"
+    }
+  }
+}
