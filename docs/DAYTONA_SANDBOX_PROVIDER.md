@@ -216,7 +216,8 @@ into v2, but Open-Inspect does not continue a session in such a copy.
 3. Start a session and check that it answers.
 
 To go back, deploy the release that you had, with its old settings. This works as long as you have
-not deleted the v0 snapshots.
+not deleted the v0 snapshots. That release cannot reach sandboxes on v2, so push the work of
+sessions that ran there first.
 
 ### Delete What Is Left on v0
 
@@ -233,15 +234,20 @@ V0=https://app.daytona.io/api
 AUTH="Authorization: Bearer $DAYTONA_API_KEY"
 PREFIX=open-inspect
 
-# Session and build sandboxes, 200 at a time
-curl -sS -G "$V0/sandbox?limit=200" -H "$AUTH" \
-  --data-urlencode 'labels={"openinspect_framework":"open-inspect"}' |
-  jq -r '.items[] | [.id, .state, .name] | @tsv' | tee v0-sandboxes.tsv
+# Session and build sandboxes
+CURSOR=
+while
+  LIST=$(curl -sS -G "$V0/sandbox?limit=200" -H "$AUTH" --data-urlencode "cursor=$CURSOR" \
+    --data-urlencode 'labels={"openinspect_framework":"open-inspect"}')
+  jq -r '.items[] | [.id, .state, .name] | @tsv' <<< "$LIST"
+  CURSOR=$(jq -r '.nextCursor // empty' <<< "$LIST")
+  [ -n "$CURSOR" ]
+do :; done | tee v0-sandboxes.tsv
 
 # Base snapshots and prebuilt images
 PAGES=$(curl -sS "$V0/snapshots?limit=200" -H "$AUTH" | jq .totalPages)
 for PAGE in $(seq 1 "$PAGES"); do curl -sS "$V0/snapshots?limit=200&page=$PAGE" -H "$AUTH"; done |
-  jq -r --arg base "^$PREFIX-m[0-9]+-[0-9a-f]{16}$" \
+  jq -r --arg base "^$PREFIX-(m[0-9]+-[0-9a-f]{16}|[0-9a-f]{12}-[0-9]+)$" \
     '.items[] | select(.name | test($base) or test("^oi-image-[0-9a-f]{24}$")) | [.id, .state, .name] | @tsv' |
   tee v0-snapshots.tsv
 ```
@@ -252,8 +258,6 @@ Remove the lines you want to keep from the two files, then delete the rest:
 cut -f1 v0-sandboxes.tsv | xargs -I{} curl -sS -o /dev/null -w '{} %{http_code}\n' -X DELETE "$V0/sandbox/{}" -H "$AUTH"
 cut -f1 v0-snapshots.tsv | xargs -I{} curl -sS -o /dev/null -w '{} %{http_code}\n' -X DELETE "$V0/snapshots/{}" -H "$AUTH"
 ```
-
-If the first list had 200 entries, there can be more: run its two commands again.
 
 ## Common Issues
 
