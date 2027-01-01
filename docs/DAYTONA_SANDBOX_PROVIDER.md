@@ -4,8 +4,8 @@ Open-Inspect can run its sandboxes on [Daytona](https://www.daytona.com). The co
 the Daytona v2 REST API directly, so there is no separate service to deploy. Only the base image is
 built ahead of time, by Terraform or by hand.
 
-> **Already running on Daytona?** Releases before this one used Daytona v0. Read
-> [Upgrade from Daytona v0](#upgrade-from-daytona-v0) before you update.
+> **Already running on Daytona?** Older releases of Open-Inspect used Daytona v0. Read
+> [Upgrade from Daytona v0](#upgrade-from-daytona-v0) before you update such a deployment.
 
 ## When to Use It
 
@@ -55,14 +55,14 @@ For a deployment through GitHub Actions, set the same names as repository variab
 environment. There, `DAYTONA_BASE_SNAPSHOT` is the full name of the base image, as the
 [manual build](#manual-build) prints it.
 
-| Setting                              | Default                   | Meaning                                                                                      |
-| ------------------------------------ | ------------------------- | -------------------------------------------------------------------------------------------- |
-| `DAYTONA_API_KEY`                    | required                  | API key. It also derives the code-server and desktop passwords                               |
-| `DAYTONA_BASE_SNAPSHOT`              | required                  | Base image: a name prefix for Terraform and the deploy, the full name on a Node host         |
-| `DAYTONA_TARGET`                     | account default           | Region for new sandboxes, such as `us` or `eu`                                               |
-| `DAYTONA_PREBUILDS_ENABLED`          | `false`                   | Admits new [prebuilt images](./IMAGE_PREBUILD.md#daytona-prebuilds)                          |
-| `DAYTONA_AUTO_STOP_INTERVAL_MINUTES` | `120`                     | Daytona's own [idle stop](#stop-and-resume); `0` turns it off. Not set by the deploy         |
-| `DAYTONA_API_URL`                    | `https://api.daytona.com` | Leave it unset. A Daytona v0 address is refused, see [the upgrade](#upgrade-from-daytona-v0) |
+| Setting                              | Default         | Meaning                                                                                                             |
+| ------------------------------------ | --------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `DAYTONA_API_KEY`                    | required        | API key. It also derives the code-server and desktop passwords                                                      |
+| `DAYTONA_BASE_SNAPSHOT`              | required        | Base image: a name prefix for Terraform and the deploy, the full name on a Node host                                |
+| `DAYTONA_TARGET`                     | account default | Region for new sandboxes, such as `us` or `eu`                                                                      |
+| `DAYTONA_PREBUILDS_ENABLED`          | `false`         | Admits new [prebuilt images](./IMAGE_PREBUILD.md#daytona-prebuilds)                                                 |
+| `DAYTONA_AUTO_STOP_INTERVAL_MINUTES` | `120`           | Daytona's own [idle stop](#stop-and-resume); `0` turns it off. Not set by the deploy                                |
+| `DAYTONA_API_URL`                    | unset           | Leave it unset. Every address but `https://api.daytona.com` is refused, see [the upgrade](#upgrade-from-daytona-v0) |
 
 Model credentials are not tied to the sandbox provider. Connect each provider you use under
 **Settings > Model Providers**; see [SECRETS.md](./SECRETS.md).
@@ -170,12 +170,12 @@ tries again every 30 minutes.
 
 ## Upgrade from Daytona v0
 
-Earlier releases used Daytona v0, where new Daytona accounts can create only GPU sandboxes. This
-release uses Daytona v2 and nothing else. Your Daytona account, organization and API key work on
-both.
+Older releases of Open-Inspect used Daytona v0, where new Daytona accounts can create only GPU
+sandboxes. Open-Inspect now uses Daytona v2 and nothing else. Your Daytona account, organization and
+API key work on both.
 
 **If you run your own Daytona or use a custom API URL, do not upgrade.** Daytona v2 is available on
-Daytona Cloud only. Stay on your current release, or choose another sandbox provider.
+Daytona Cloud only. Stay on the release that you have, or choose another sandbox provider.
 
 Sandboxes, snapshots and prebuilt images do not move to v2. This is what happens to them:
 
@@ -198,12 +198,12 @@ into v2, but Open-Inspect does not continue a session in such a copy.
 3. Remove the settings that are gone, in `terraform.tfvars`, `deploy.env`, GitHub Actions or the
    environment of a Node host:
 
-   | Removed                                                                | Use instead                                                                          |
-   | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-   | `daytona_api_url`, and your v0 address in `DAYTONA_API_URL`            | Nothing. As long as the address is set, the deploy and the Node host refuse to start |
-   | `daytona_base_snapshot_memory_gib`, `DAYTONA_BASE_SNAPSHOT_MEMORY_GIB` | If you had raised it, set the memory under **Settings > Sandbox**                    |
-   | `DAYTONA_TOOLBOX_API_URL`                                              | Nothing                                                                              |
-   | `DAYTONA_AUTO_ARCHIVE_INTERVAL_MINUTES`                                | Nothing. v2 has no archive, see [Stop and Resume](#stop-and-resume)                  |
+   | Removed                                                                | Use instead                                                                                           |
+   | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+   | `daytona_api_url`, `DAYTONA_API_URL`                                   | Nothing. As long as an old address is set, Terraform, the deploy and the Node host stop with an error |
+   | `daytona_base_snapshot_memory_gib`, `DAYTONA_BASE_SNAPSHOT_MEMORY_GIB` | If you had raised it, set the memory under **Settings > Sandbox**                                     |
+   | `DAYTONA_TOOLBOX_API_URL`                                              | Nothing                                                                                               |
+   | `DAYTONA_AUTO_ARCHIVE_INTERVAL_MINUTES`                                | Nothing. v2 has no archive, see [Stop and Resume](#stop-and-resume)                                   |
 
    `DAYTONA_BASE_SNAPSHOT` keeps its name and its value as a prefix. On a Node host, it must become
    the name of the new base image.
@@ -215,8 +215,8 @@ into v2, but Open-Inspect does not continue a session in such a copy.
 2. Deploy the control plane. New sandboxes are created on v2 from now on.
 3. Start a session and check that it answers.
 
-To go back, deploy the previous release with its old settings. This works as long as you have not
-deleted the v0 snapshots.
+To go back, deploy the release that you had, with its old settings. This works as long as you have
+not deleted the v0 snapshots.
 
 ### Delete What Is Left on v0
 
@@ -224,23 +224,26 @@ Daytona keeps billing v0 sandboxes and snapshots until you delete them. Wait unt
 deployment works and nobody needs files from an old sandbox. To get files out, start the sandbox in
 the [Daytona v0 dashboard](https://app.daytona.io), open its terminal and push.
 
-These commands list what Open-Inspect created. Replace `open-inspect` in the last one with your
-`DAYTONA_BASE_SNAPSHOT` prefix, and check the lists first: deployments that share a Daytona
-organization are not told apart.
+These commands list what Open-Inspect created. Set `PREFIX` to your `DAYTONA_BASE_SNAPSHOT` prefix,
+and check the lists before you delete anything: deployments that share a Daytona organization are
+not told apart.
 
 ```bash
 V0=https://app.daytona.io/api
 AUTH="Authorization: Bearer $DAYTONA_API_KEY"
+PREFIX=open-inspect
 
-# Session and build sandboxes
+# Session and build sandboxes, 200 at a time
 curl -sS -G "$V0/sandbox?limit=200" -H "$AUTH" \
   --data-urlencode 'labels={"openinspect_framework":"open-inspect"}' |
   jq -r '.items[] | [.id, .state, .name] | @tsv' | tee v0-sandboxes.tsv
 
 # Base snapshots and prebuilt images
-curl -sS "$V0/snapshots?limit=200" -H "$AUTH" |
-  jq -r '.items[] | select(.name | test("^(open-inspect-m[0-9]+-[0-9a-f]{16}|oi-image-[0-9a-f]{24})$"))
-    | [.id, .state, .name] | @tsv' | tee v0-snapshots.tsv
+PAGES=$(curl -sS "$V0/snapshots?limit=200" -H "$AUTH" | jq .totalPages)
+for PAGE in $(seq 1 "$PAGES"); do curl -sS "$V0/snapshots?limit=200&page=$PAGE" -H "$AUTH"; done |
+  jq -r --arg base "^$PREFIX-m[0-9]+-[0-9a-f]{16}$" \
+    '.items[] | select(.name | test($base) or test("^oi-image-[0-9a-f]{24}$")) | [.id, .state, .name] | @tsv' |
+  tee v0-snapshots.tsv
 ```
 
 Remove the lines you want to keep from the two files, then delete the rest:
@@ -250,14 +253,15 @@ cut -f1 v0-sandboxes.tsv | xargs -I{} curl -sS -o /dev/null -w '{} %{http_code}\
 cut -f1 v0-snapshots.tsv | xargs -I{} curl -sS -o /dev/null -w '{} %{http_code}\n' -X DELETE "$V0/snapshots/{}" -H "$AUTH"
 ```
 
-Each list holds up to 200 entries. Run the commands again until both lists are empty.
+If the first list had 200 entries, there can be more: run its two commands again.
 
 ## Common Issues
 
-### `DAYTONA_API_URL is a Daytona v0 address`
+### `DAYTONA_API_URL must be https://api.daytona.com or unset`
 
-The deploy and the Node host stop here on purpose, so that an update does not move a deployment to
-v2 unnoticed. Follow [Upgrade from Daytona v0](#upgrade-from-daytona-v0) and remove the setting.
+Terraform, the deploy, the image build and the Node host stop here on purpose. An update must not
+move a deployment to v2 unnoticed, and the key of another Daytona must not be sent to Daytona Cloud.
+Follow [Upgrade from Daytona v0](#upgrade-from-daytona-v0) and remove the setting.
 
 ### A Session Says Its Sandbox Was Created on Daytona v0
 

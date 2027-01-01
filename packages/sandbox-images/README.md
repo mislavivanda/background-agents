@@ -111,10 +111,12 @@ evidence that an artifact is unused.
 
 Only complete Terraform base names match: `<prefix>-<16 hex hash>`. Session checkpoints, prepared
 images, manual timestamped builds, and verification sandboxes are excluded. The newest ready
-provider snapshots are retained in addition to explicit protections. Recent creation or use, unknown
-timestamps, and nonterminal states also prevent deletion. Failed terminal builds can age out without
-consuming the ready-snapshot retention count. Provider readiness alone does not attest that smoke
-verification succeeded; keep known-good rollback artifacts explicitly protected.
+provider snapshots are retained in addition to explicit protections. Recent creation, unknown
+timestamps, and nonterminal states also prevent deletion, and so does recent use on Vercel. Daytona
+does not report when an image was last used, but refuses to delete one while a sandbox created from
+it exists. Failed terminal builds can age out without consuming the ready-snapshot retention count.
+Provider readiness alone does not attest that smoke verification succeeded; keep known-good rollback
+artifacts explicitly protected.
 
 ```bash
 # Preview: lists keep/delete decisions as JSON, makes no mutations.
