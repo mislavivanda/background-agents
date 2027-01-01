@@ -47,8 +47,8 @@ export interface DaytonaRestConfig {
  * Daytona to Daytona's cloud.
  */
 export function resolveDaytonaApiUrl(setting: string | undefined): string {
-  const value = trimTrailingSlashes(setting?.trim() ?? "");
-  if (value !== "" && value !== DEFAULT_DAYTONA_API_URL) {
+  const value = setting?.trim();
+  if (value && trimTrailingSlashes(value) !== DEFAULT_DAYTONA_API_URL) {
     throw new Error(
       `DAYTONA_API_URL must be ${DEFAULT_DAYTONA_API_URL} or unset, because Open-Inspect uses Daytona v2 only. ` +
         "See docs/DAYTONA_SANDBOX_PROVIDER.md#upgrade-from-daytona-v0"

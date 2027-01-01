@@ -26,8 +26,8 @@ def load_config() -> DaytonaBootstrapConfig:
         raise RuntimeError("DAYTONA_API_KEY is required")
 
     # The SDK talks to Daytona Cloud only, and must not send it the key of another Daytona.
-    api_url = os.environ.get("DAYTONA_API_URL", "").strip().rstrip("/")
-    if api_url not in ("", DEFAULT_V2_API_URL):
+    api_url = os.environ.get("DAYTONA_API_URL", "").strip()
+    if api_url and api_url.rstrip("/") != DEFAULT_V2_API_URL:
         raise RuntimeError(
             f"DAYTONA_API_URL must be {DEFAULT_V2_API_URL} or unset, because Open-Inspect uses "
             "Daytona v2 only. See docs/DAYTONA_SANDBOX_PROVIDER.md#upgrade-from-daytona-v0"

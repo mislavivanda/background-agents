@@ -154,7 +154,7 @@ variable "daytona_api_url" {
   default     = ""
 
   validation {
-    condition     = trimspace(var.daytona_api_key) == "" || contains(["", "https://api.daytona.com"], trimsuffix(trimspace(var.daytona_api_url), "/"))
+    condition     = trimspace(var.daytona_api_key) == "" || contains(["", "https://api.daytona.com", "https://api.daytona.com/"], trimspace(var.daytona_api_url))
     error_message = "daytona_api_url must be unset, because Open-Inspect uses Daytona v2 only. See docs/DAYTONA_SANDBOX_PROVIDER.md#upgrade-from-daytona-v0."
   }
 }

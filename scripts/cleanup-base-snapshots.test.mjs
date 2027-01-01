@@ -579,7 +579,7 @@ async function runCli(apiUrl, args) {
   const preload = `data:text/javascript,${encodeURIComponent(redirect)}`;
   const cli = ["--import", preload, "dist/cleanup-base-snapshots.mjs", ...args];
   const child = spawn(process.execPath, cli, {
-    env: { ...process.env, DAYTONA_API_KEY: "test-token" },
+    env: { ...process.env, DAYTONA_API_KEY: "test-token", DAYTONA_API_URL: "" },
     stdio: ["ignore", "pipe", "pipe"],
   });
   let stdout = "";

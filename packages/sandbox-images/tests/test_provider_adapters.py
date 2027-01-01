@@ -171,7 +171,12 @@ def test_daytona_retry_never_recreates_existing_image(monkeypatch, build_mocks, 
 
 @pytest.mark.parametrize(
     ("api_url", "accepted"),
-    [("", True), ("https://api.daytona.com/", True), ("https://daytona.example.com/api", False)],
+    [
+        ("", True),
+        ("https://api.daytona.com/", True),
+        ("https://daytona.example.com/api", False),
+        ("/", False),
+    ],
 )
 def test_daytona_key_goes_to_daytona_cloud_only(monkeypatch, api_url, accepted):
     monkeypatch.setitem(

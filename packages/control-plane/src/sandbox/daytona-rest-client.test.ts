@@ -108,7 +108,7 @@ describe("resolveDaytonaApiUrl", () => {
 
   // v0 answers v2 paths with 404, which would read as "the sandbox is gone"
   // and replace every stopped session with a fresh one.
-  it.each(["https://app.daytona.io/api", "https://daytona.example.com", "api.daytona.com"])(
+  it.each(["https://app.daytona.io/api", "https://daytona.example.com", "api.daytona.com", "/"])(
     "refuses any other address (%s)",
     (setting) => {
       expect(() => resolveDaytonaApiUrl(setting)).toThrow("upgrade-from-daytona-v0");
