@@ -346,6 +346,19 @@ describe("DaytonaImageBuildResources", () => {
     expect(client.captureImage).toHaveBeenCalledTimes(4);
   });
 
+  it("keeps an unanswered capture in doubt when a repeat is refused", async () => {
+    const client = createBuildClient();
+    const lost = new DaytonaApiError("bad gateway", 502);
+    client.captureImage
+      .mockRejectedValueOnce(lost)
+      .mockRejectedValueOnce(new DaytonaApiError("too many images", 429, "LIMIT_EXCEEDED"));
+
+    // The adapter looks for the image after a lost answer, but not after a refusal.
+    await expect(
+      complete(buildResources(client).captureBuildImage(SOURCE_ID, "oi-image-abc"))
+    ).rejects.toBe(lost);
+  });
+
   it("gives up on a capture that stays impossible", async () => {
     const refused = createBuildClient({
       captureImage: vi.fn(async () => {

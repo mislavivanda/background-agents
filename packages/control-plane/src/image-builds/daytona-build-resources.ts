@@ -22,6 +22,7 @@ import {
   DAYTONA_START_TIMEOUT_SECONDS,
   daytonaResources,
   isDaytonaUnavailable,
+  isLostDaytonaResponse,
   LIFECYCLE_POLL_INTERVAL_MS,
   waitUntilDaytonaSandboxRuns,
 } from "../sandbox/daytona-lifecycle";
@@ -112,7 +113,7 @@ export class DaytonaImageBuildResources {
     const deadlineAtMs = Date.now() + DAYTONA_START_BUDGET_MS;
 
     try {
-      const created = await createDaytonaSandbox(this.client, {
+      const created = await createDaytonaSandbox(this.client, deadlineAtMs, {
         name: sourceName,
         image: this.client.requireBaseSnapshot(),
         idempotency_key: sourceName,
@@ -197,6 +198,7 @@ export class DaytonaImageBuildResources {
     signal?: AbortSignal
   ): Promise<void> {
     const deadline = Date.now() + CAPTURE_REQUEST_TIMEOUT_MS;
+    let lost: unknown;
     for (;;) {
       try {
         await this.client.captureImage(providerSessionId, imageName, signal);
@@ -204,11 +206,13 @@ export class DaytonaImageBuildResources {
       } catch (error) {
         const code = error instanceof DaytonaApiError ? error.code : undefined;
         if (code === "IMAGE_NAME_TAKEN") return;
+        if (isLostDaytonaResponse(error)) lost ??= error;
         const repeatable =
           isDaytonaUnavailable(error) ||
           code === "DISK_NOT_READY" ||
           code === "SANDBOX_TRANSITION_IN_PROGRESS";
-        if (!repeatable || Date.now() >= deadline) throw error;
+        // A refusal says nothing about an earlier request whose answer got lost.
+        if (!repeatable || Date.now() >= deadline) throw lost ?? error;
       }
       await delayUnlessCancelled(LIFECYCLE_POLL_INTERVAL_MS, signal);
     }
