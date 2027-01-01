@@ -1,0 +1,59 @@
+.env.example
+  s_1645c9cc1bae4d::t_91e2389526e675 217-219,221-222
+.github/workflows/deploy-staging.yml
+  s_1645c9cc1bae4d::t_170c450bcf22d0 179
+.github/workflows/terraform-cloudflare.yml
+  s_1645c9cc1bae4d::t_b2e6b79fa56203 208,426
+packages/control-plane/src/node/config.test.ts
+  s_1645c9cc1bae4d::t_43108a3d18bae3 42
+packages/control-plane/src/sandbox/daytona-rest-client.test.ts
+  s_1645c9cc1bae4d::t_d10e222aa3f778 102-107,111-116
+packages/control-plane/src/sandbox/daytona-rest-client.ts
+  s_1645c9cc1bae4d::t_03311aeb7718f0 43,45-47,50-51,53-54,57,65-66
+packages/control-plane/src/sandbox/provider-factory.test.ts
+  s_1645c9cc1bae4d::t_bd5da6ff914cde 41,49,53
+packages/control-plane/src/types.ts
+  s_1645c9cc1bae4d::t_1cd85ce85424dc 80
+packages/daytona-infra/src/config.py
+  s_1645c9cc1bae4d::t_086029491abb5c 9-10,28-35
+packages/sandbox-images/tests/test_provider_adapters.py
+  s_1645c9cc1bae4d::t_1d7e5a009d618c 172-193
+scripts/cleanup-base-snapshots.test.mjs
+  s_1645c9cc1bae4d::t_08c869f974d8a1 514,576-582
+scripts/cloudflare-deploy/config.mjs
+  s_1645c9cc1bae4d::t_9aca5e41453d14 225,405,409-410
+scripts/cloudflare-deploy/config.test.mjs
+  s_1645c9cc1bae4d::t_289dcadbab926e 427-428,433
+scripts/cloudflare-deploy/deploy.env.example
+  s_1645c9cc1bae4d::t_219665a3b60765 158-159
+scripts/lib/base-snapshot-client.ts
+  s_1645c9cc1bae4d::t_e22987cfa7847c 135
+terraform/environments/production/main.tf
+  s_1645c9cc1bae4d::t_a86c725213aced 28
+terraform/environments/production/variables.tf
+  s_1645c9cc1bae4d::t_775dc957e45bc5 148-161
+terraform/environments/staging/main.tf
+  s_1645c9cc1bae4d::t_1caa2a46d9a93d 27
+terraform/environments/staging/variables.tf
+  s_1645c9cc1bae4d::t_178900be1a5ea1 148-161
+terraform/modules/cloudflare-environment/tests/daytona_backend.tftest.hcl
+  s_1645c9cc1bae4d::t_d7be813351e7d8 64-88
+terraform/modules/cloudflare-environment/variables.tf
+  s_1645c9cc1bae4d::t_2ba03825308c57 148-161
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "bcc6029a084a0b6a74cc335125dda932ce398d7d",
+  "prompts": {},
+  "sessions": {
+    "s_1645c9cc1bae4d": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d31784d66ffeuYH1SPd9eMShR0",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Mislav Ivanda <mislavivanda454@gmail.com>"
+    }
+  }
+}
