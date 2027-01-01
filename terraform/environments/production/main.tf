@@ -25,6 +25,7 @@ module "environment" {
   enable_linear_bot                = var.enable_linear_bot
   provider_accounts_encryption_key = var.provider_accounts_encryption_key
   modal_api_secret                 = var.modal_api_secret
+  daytona_api_url                  = var.daytona_api_url
   daytona_api_key                  = var.daytona_api_key
   daytona_base_snapshot            = var.daytona_base_snapshot
   daytona_target                   = var.daytona_target

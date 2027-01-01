@@ -145,6 +145,20 @@ variable "modal_api_secret" {
   }
 }
 
+# Older releases needed the URL of the Daytona v0 API. It is kept to stop an
+# upgrade that still sets one: the image build talks to Daytona Cloud only, and
+# must not send it the key of another Daytona.
+variable "daytona_api_url" {
+  description = "Must be unset: Open-Inspect uses Daytona v2 only"
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = trimspace(var.daytona_api_key) == "" || contains(["", "https://api.daytona.com"], trimsuffix(trimspace(var.daytona_api_url), "/"))
+    error_message = "daytona_api_url must be unset, because Open-Inspect uses Daytona v2 only. See docs/DAYTONA_SANDBOX_PROVIDER.md#upgrade-from-daytona-v0."
+  }
+}
+
 variable "daytona_api_key" {
   description = "API key for the Daytona v2 API (Bearer auth)"
   type        = string

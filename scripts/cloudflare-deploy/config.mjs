@@ -69,8 +69,6 @@ const LOCATION_HINTS = [
 ];
 const TEAMS_ENFORCEMENT_MODES = ["off", "shadow", "on"];
 const BOAT_SANDBOX_TYPES = ["small", "default", "large", "xlarge"];
-// Mirrors resolveDaytonaApiUrl in packages/control-plane/src/sandbox/daytona-rest-client.ts.
-const DAYTONA_V0_URL = /^https?:\/\/app\.daytona\.io(\/|$)|^https?:\/\/[^/]+\/api\/*$/;
 const HOSTNAME = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/i;
 const BOT_MODEL = /^(?:[^/\s]+\/[^/\s]+|(?:claude-|gpt-)[^/\s]+)$/;
 const CONNECT_WATCHDOG_MS = 240000;
@@ -224,7 +222,7 @@ export function readSettings(env) {
     modalEnvironmentWebSuffix: str("MODAL_ENVIRONMENT_WEB_SUFFIX"),
     modalApiSecret: str("MODAL_API_SECRET"),
 
-    daytonaApiUrl: str("DAYTONA_API_URL"),
+    daytonaApiUrl: trimmed("DAYTONA_API_URL").replace(/\/+$/, ""),
     daytonaApiKey: str("DAYTONA_API_KEY"),
     daytonaBaseSnapshot: str("DAYTONA_BASE_SNAPSHOT"),
     daytonaTarget: str("DAYTONA_TARGET"),
@@ -404,12 +402,12 @@ function validate(s, errors) {
     "MODAL_ENVIRONMENT_WEB_SUFFIX must be empty or contain only lowercase letters, digits, and dashes when SANDBOX_PROVIDER is 'modal' or 'modal-vm'."
   );
   const daytona = s.sandboxProvider === "daytona";
-  // Earlier releases required a v0 URL here. Stopping on it keeps a deploy from
+  // Older releases needed a v0 URL here. Stopping on it keeps a deploy from
   // moving to v2 before its operator has read what that changes, and keeps the
   // key of a self-hosted Daytona from being sent to Daytona's cloud.
   fail(
-    blank(s.daytonaApiKey) || !DAYTONA_V0_URL.test(s.daytonaApiUrl),
-    "DAYTONA_API_URL is a Daytona v0 address, but Open-Inspect uses Daytona v2. Follow docs/DAYTONA_SANDBOX_PROVIDER.md#upgrade-from-daytona-v0, then remove the setting."
+    blank(s.daytonaApiKey) || s.daytonaApiUrl === DEFAULTS.DAYTONA_API_URL,
+    `DAYTONA_API_URL must be ${DEFAULTS.DAYTONA_API_URL} or unset, because Open-Inspect uses Daytona v2 only. See docs/DAYTONA_SANDBOX_PROVIDER.md#upgrade-from-daytona-v0.`
   );
   fail(
     !daytona || s.daytonaApiKey !== "",
@@ -627,7 +625,6 @@ function controlPlaneVars(s, artifact) {
     // Bound whenever Daytona credentials exist, not only while it is the
     // active backend: a deployment that has switched providers still has
     // Daytona sources and images to finalize and reclaim.
-    ...(hasDaytonaKey ? { DAYTONA_API_URL: s.daytonaApiUrl } : {}),
     ...(hasDaytonaKey && s.daytonaTarget !== "" ? { DAYTONA_TARGET: s.daytonaTarget } : {}),
     ...(provider === "daytona"
       ? {

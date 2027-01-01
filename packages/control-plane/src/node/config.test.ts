@@ -39,7 +39,7 @@ describe("readEnvConfig", () => {
     );
   });
 
-  it("rejects a Daytona v0 URL at startup, unless nothing uses Daytona", () => {
+  it("rejects an old Daytona URL at startup, unless nothing uses Daytona", () => {
     const url = { DAYTONA_API_URL: "https://app.daytona.io/api" };
     expect(() => readEnvConfig({ ...REQUIRED, ...url, DAYTONA_API_KEY: "k" })).toThrow(
       "upgrade-from-daytona-v0"

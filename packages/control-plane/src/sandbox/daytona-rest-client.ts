@@ -40,28 +40,21 @@ export interface DaytonaRestConfig {
 }
 
 /**
- * The API base URL for a `DAYTONA_API_URL` setting, which is optional.
+ * The API base URL, unless a `DAYTONA_API_URL` setting names another one.
  *
- * A v0 URL left over from an earlier release is refused. The v0 API answers
- * every v2 path with 404, and a 404 means "this sandbox is gone" to everything
- * that calls this client.
+ * Older releases needed the URL of a Daytona v0 API there. Ignoring it would
+ * move a deployment to v2 unnoticed, and would send the key of a self-hosted
+ * Daytona to Daytona's cloud.
  */
 export function resolveDaytonaApiUrl(setting: string | undefined): string {
-  const value = setting?.trim();
-  if (!value) return DEFAULT_DAYTONA_API_URL;
-  let url: URL;
-  try {
-    url = new URL(value);
-  } catch {
-    throw new Error("DAYTONA_API_URL is not a valid URL");
-  }
-  if (url.hostname === "app.daytona.io" || trimTrailingSlashes(url.pathname) === "/api") {
+  const value = trimTrailingSlashes(setting?.trim() ?? "");
+  if (value !== "" && value !== DEFAULT_DAYTONA_API_URL) {
     throw new Error(
-      `DAYTONA_API_URL is a Daytona v0 address (${url.origin}${url.pathname}), but Open-Inspect uses Daytona v2. ` +
-        "Follow docs/DAYTONA_SANDBOX_PROVIDER.md#upgrade-from-daytona-v0, then remove the setting"
+      `DAYTONA_API_URL must be ${DEFAULT_DAYTONA_API_URL} or unset, because Open-Inspect uses Daytona v2 only. ` +
+        "See docs/DAYTONA_SANDBOX_PROVIDER.md#upgrade-from-daytona-v0"
     );
   }
-  return value;
+  return DEFAULT_DAYTONA_API_URL;
 }
 
 // ---------------------------------------------------------------------------
@@ -69,8 +62,8 @@ export function resolveDaytonaApiUrl(setting: string | undefined): string {
 // ---------------------------------------------------------------------------
 
 /** A create answers within seconds, whether or not the sandbox runs by then. */
-const TIMEOUT_CREATE_MS = 30_000;
-const TIMEOUT_START_MS = 30_000;
+export const TIMEOUT_CREATE_MS = 30_000;
+export const TIMEOUT_START_MS = 30_000;
 const TIMEOUT_STOP_MS = 30_000;
 const TIMEOUT_DELETE_MS = 30_000;
 const TIMEOUT_GET_MS = 15_000;

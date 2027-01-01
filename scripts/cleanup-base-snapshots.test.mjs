@@ -511,7 +511,7 @@ test("clients reject missing credentials and insecure non-local URLs", () => {
         { ...policy, provider: "daytona" },
         { DAYTONA_API_KEY: "test", DAYTONA_API_URL: "https://app.daytona.io/api" }
       ),
-    /Daytona v0 address/
+    /upgrade-from-daytona-v0/
   );
 });
 
@@ -573,8 +573,13 @@ async function writePolicy(t, policy) {
 }
 
 async function runCli(apiUrl, args) {
-  const child = spawn(process.execPath, ["dist/cleanup-base-snapshots.mjs", ...args], {
-    env: { ...process.env, DAYTONA_API_KEY: "test-token", DAYTONA_API_URL: apiUrl },
+  // The CLI calls Daytona Cloud and nothing else, so its requests are sent to the stand-in here.
+  const redirect = `const send = fetch;
+    globalThis.fetch = (url, init) => send(url.replace("https://api.daytona.com", "${apiUrl}"), init);`;
+  const preload = `data:text/javascript,${encodeURIComponent(redirect)}`;
+  const cli = ["--import", preload, "dist/cleanup-base-snapshots.mjs", ...args];
+  const child = spawn(process.execPath, cli, {
+    env: { ...process.env, DAYTONA_API_KEY: "test-token" },
     stdio: ["ignore", "pipe", "pipe"],
   });
   let stdout = "";

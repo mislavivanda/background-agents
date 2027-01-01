@@ -61,3 +61,28 @@ run "retained_daytona_credentials_build_nothing_after_a_provider_switch" {
     error_message = "A non-Daytona backend must not build a Daytona base image."
   }
 }
+
+# The image build would send the key to Daytona Cloud, whatever the URL says.
+run "rejects_a_daytona_url_from_an_earlier_release" {
+  command = plan
+
+  variables {
+    daytona_api_key = "retained-key"
+    daytona_api_url = "https://daytona.example.com/api"
+  }
+
+  expect_failures = [var.daytona_api_url]
+}
+
+run "ignores_a_leftover_daytona_url_without_a_key" {
+  command = plan
+
+  variables {
+    daytona_api_url = "https://app.daytona.io/api"
+  }
+
+  assert {
+    condition     = length(module.daytona_infra) == 0
+    error_message = "A non-Daytona backend must not build a Daytona base image."
+  }
+}

@@ -132,7 +132,7 @@ export function createSnapshotClient(
       return new DaytonaBaseSnapshotClient(
         new DaytonaRestClient({
           apiKey: required(env, "DAYTONA_API_KEY"),
-          apiUrl: resolveDaytonaApiUrl(providerUrl(env.DAYTONA_API_URL)),
+          apiUrl: resolveDaytonaApiUrl(env.DAYTONA_API_URL),
         }),
         policy
       );

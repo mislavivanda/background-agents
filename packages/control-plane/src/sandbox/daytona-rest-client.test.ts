@@ -10,7 +10,6 @@ import {
   DaytonaRestClient,
   DaytonaApiError,
   DaytonaCancelledError,
-  DEFAULT_DAYTONA_API_URL,
   daytonaBuildResourceName,
   daytonaToolboxTarget,
   isDaytonaV0Id,
@@ -100,31 +99,21 @@ afterEach(() => {
 // ==================== Tests ====================
 
 describe("resolveDaytonaApiUrl", () => {
-  it("defaults to Daytona's v2 API", () => {
-    expect(resolveDaytonaApiUrl(undefined)).toBe(DEFAULT_DAYTONA_API_URL);
-    expect(resolveDaytonaApiUrl("  ")).toBe(DEFAULT_DAYTONA_API_URL);
-    expect(DEFAULT_DAYTONA_API_URL).toBe("https://api.daytona.com");
-  });
-
-  it("keeps an explicit v2 URL", () => {
-    expect(resolveDaytonaApiUrl("https://api.daytona.com/")).toBe("https://api.daytona.com/");
-    expect(resolveDaytonaApiUrl("http://localhost:4000")).toBe("http://localhost:4000");
-  });
+  it.each([undefined, "  ", "https://api.daytona.com", " https://api.daytona.com/ "])(
+    "uses Daytona's v2 API for %j",
+    (setting) => {
+      expect(resolveDaytonaApiUrl(setting)).toBe("https://api.daytona.com");
+    }
+  );
 
   // v0 answers v2 paths with 404, which would read as "the sandbox is gone"
   // and replace every stopped session with a fresh one.
-  it.each([
-    "https://app.daytona.io/api",
-    "https://app.daytona.io",
-    "https://daytona.example.com/api",
-    "https://daytona.example.com/api/",
-  ])("refuses a v0 URL (%s)", (url) => {
-    expect(() => resolveDaytonaApiUrl(url)).toThrow(/Daytona v0 address .*upgrade-from-daytona-v0/);
-  });
-
-  it("refuses a value that is not a URL", () => {
-    expect(() => resolveDaytonaApiUrl("api.daytona.com")).toThrow("not a valid URL");
-  });
+  it.each(["https://app.daytona.io/api", "https://daytona.example.com", "api.daytona.com"])(
+    "refuses any other address (%s)",
+    (setting) => {
+      expect(() => resolveDaytonaApiUrl(setting)).toThrow("upgrade-from-daytona-v0");
+    }
+  );
 });
 
 describe("DaytonaRestClient", () => {

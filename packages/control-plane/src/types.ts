@@ -77,7 +77,7 @@ export interface EnvConfig {
   // `*.modal.run` hosts. Unset in every cloud deployment; a proxy or a
   // stand-in server sets it, as the other providers' `*_API_URL` settings do.
   MODAL_API_URL?: string;
-  DAYTONA_API_URL?: string; // Optional Daytona v2 API base URL; defaults to DEFAULT_DAYTONA_API_URL
+  DAYTONA_API_URL?: string; // Refused unless it is DEFAULT_DAYTONA_API_URL; older releases needed a v0 URL
   DAYTONA_BASE_SNAPSHOT?: string; // Named Daytona image used for fresh sandbox creation
   DAYTONA_AUTO_STOP_INTERVAL_MINUTES?: string; // Daytona idle stop interval in minutes
   DAYTONA_TARGET?: string; // Optional Daytona region for new sandboxes

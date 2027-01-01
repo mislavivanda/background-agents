@@ -169,6 +169,28 @@ def test_daytona_retry_never_recreates_existing_image(monkeypatch, build_mocks, 
     sandbox.delete.assert_called_once()
 
 
+@pytest.mark.parametrize(
+    ("api_url", "accepted"),
+    [("", True), ("https://api.daytona.com/", True), ("https://daytona.example.com/api", False)],
+)
+def test_daytona_key_goes_to_daytona_cloud_only(monkeypatch, api_url, accepted):
+    monkeypatch.setitem(
+        sys.modules, "daytona", SimpleNamespace(DEFAULT_V2_API_URL="https://api.daytona.com")
+    )
+    monkeypatch.setenv("DAYTONA_API_KEY", "test")
+    monkeypatch.setenv("DAYTONA_BASE_SNAPSHOT", "prefix")
+    monkeypatch.setenv("DAYTONA_API_URL", api_url)
+    load_config = runpy.run_path(
+        str(ROOT / "packages/daytona-infra/src/config.py"), run_name="test_daytona_config"
+    )["load_config"]
+
+    if accepted:
+        assert load_config().base_snapshot == "prefix"
+    else:
+        with pytest.raises(RuntimeError, match="upgrade-from-daytona-v0"):
+            load_config()
+
+
 def test_daytona_replaces_an_image_whose_build_failed(monkeypatch, build_mocks):
     client = daytona_client()
     ready = client.images.get.return_value

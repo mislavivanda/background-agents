@@ -38,7 +38,7 @@ describe("createSandboxProviderFromEnv", () => {
     );
   });
 
-  it("refuses a Daytona v0 API URL left over from an earlier release", () => {
+  it("refuses a Daytona API URL left over from an earlier release", () => {
     const env = createEnv({
       DAYTONA_API_URL: "https://app.daytona.io/api",
       DAYTONA_API_KEY: "daytona-key",
@@ -46,11 +46,11 @@ describe("createSandboxProviderFromEnv", () => {
     });
 
     expect(() => createSandboxProviderFromEnv(env, "daytona")).toThrow(
-      "DAYTONA_API_URL is a Daytona v0 address"
+      "DAYTONA_API_URL must be https://api.daytona.com or unset"
     );
   });
 
-  it("uses Daytona's own API unless told otherwise", () => {
+  it("uses Daytona's v2 API without a URL setting", () => {
     const env = createEnv({ DAYTONA_API_KEY: "daytona-key" });
 
     expect(createDaytonaRestClientFromEnv(env, { requireBaseSnapshot: false }).config.apiUrl).toBe(
