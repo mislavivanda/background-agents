@@ -1,0 +1,42 @@
+packages/docs/content/docs/sessions/lifecycle-and-statuses.mdx
+  s_1645c9cc1bae4d::t_7d2fcf6a8d004d 146
+docs/IMAGE_PREBUILD.md
+  s_1645c9cc1bae4d::t_5c9c399f16696a 39-40,217-218,271-272,274-278,280-289,300,306-307,310-312,314-316,322-323,346-355
+packages/docs/content/docs/configure/prebuilt-images.mdx
+  s_1645c9cc1bae4d::t_c668103590e4cb 57-64
+packages/sandbox-images/README.md
+  s_1645c9cc1bae4d::t_f78943119b14cc 42,69-71,110,112-117,143-145
+terraform/README.md
+  s_1645c9cc1bae4d::t_bcf56e526d443b 22,354-355
+packages/daytona-infra/README.md
+  s_1645c9cc1bae4d::t_648732ae8aa5a5 1,3,5-6,10-12,16-19,28-33,35-37
+CHANGELOG.md
+  s_1645c9cc1bae4d::t_d14575ca20e97c 5-14
+packages/docs/content/docs/configure/sandbox-providers.mdx
+  s_1645c9cc1bae4d::t_2dd36f1448f1ce 11,28,32-39,84-87,134,141-147
+docs/DEBUGGING_PLAYBOOK.md
+  s_1645c9cc1bae4d::t_2159554fa689e7 278-284
+docs/DAYTONA_SANDBOX_PROVIDER.md
+  s_1645c9cc1bae4d::t_ed2b0d541d8a9d 285-292
+  s_1645c9cc1bae4d::t_f066de719a23f1 1-284
+docs/GETTING_STARTED.md
+  s_1645c9cc1bae4d::t_b66655a73b8641 107,414-415,809-832,1416-1417
+packages/docs/content/docs/configure/sandbox-settings.mdx
+  s_1645c9cc1bae4d::t_dee9df4f0f8a5a 70
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "5baf18f0881e05fb974999d4510d4268608d10f6",
+  "prompts": {},
+  "sessions": {
+    "s_1645c9cc1bae4d": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d31784d66ffeuYH1SPd9eMShR0",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Mislav Ivanda <mislavivanda454@gmail.com>"
+    }
+  }
+}
